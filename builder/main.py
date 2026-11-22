@@ -285,6 +285,8 @@ if "nobuild" in COMMAND_LINE_TARGETS:
         target_firm = join("$BUILD_DIR", "${PROGNAME}.bin")
 else:
     target_elf = env.BuildProgram()
+    for _postlink_action in env.get("PIO_POSTLINK_ACTIONS", []):
+        env.AddPostAction(target_elf, _postlink_action)
     if set(["buildfs", "uploadfs", "uploadfsota"]) & set(COMMAND_LINE_TARGETS):
         if filesystem not in ("littlefs", "spiffs"):
             sys.stderr.write("Filesystem %s is not supported!\n" % filesystem)

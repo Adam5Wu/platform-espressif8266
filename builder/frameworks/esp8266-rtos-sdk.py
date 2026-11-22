@@ -1391,6 +1391,27 @@ if "__test" not in COMMAND_LINE_TARGETS or env.GetProjectOption(
 
 
 #
+# Stamp UTC build date/time into esp_app_desc on every actual ELF link
+# (skipped automatically on no-op cached builds)
+#
+
+_stamp_app_desc_script = os.path.join(
+    FRAMEWORK_DIR, "components", "app_update", "stamp_app_desc.py"
+)
+if sdk_config.get("APP_COMPILE_TIME_DATE", False) and os.path.isfile(
+    _stamp_app_desc_script
+):
+    env.Append(
+        PIO_POSTLINK_ACTIONS=[
+            env.VerboseAction(
+                '"$PYTHONEXE" "%s" "$TARGET"' % _stamp_app_desc_script,
+                "Stamping UTC build time into $TARGET",
+            )
+        ]
+    )
+
+
+#
 # Process OTA partition and image
 #
 
