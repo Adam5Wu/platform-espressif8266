@@ -742,15 +742,19 @@ def run_cmake(src_dir, build_dir, extra_args=None):
 
 def find_lib_deps(components_map, elf_config, link_args, ignore_components=None):
     ignore_components = ignore_components or []
+    deps = sorted(
+        elf_config.get("dependencies", []),
+        key=lambda d: d["id"],
+    )
     result = [
         components_map[d["id"]]["lib"]
-        for d in elf_config.get("dependencies", [])
+        for d in deps
         if components_map.get(d["id"], {})
         and not d["id"].startswith(tuple(ignore_components))
     ]
 
     implicit_lib_deps = link_args.get("__LIB_DEPS", [])
-    for component in components_map.values():
+    for _, component in sorted(components_map.items(), key=lambda kv: kv[0]):
         component_config = component["config"]
         if (
             component_config["type"] not in ("STATIC_LIBRARY", "OBJECT_LIBRARY")
